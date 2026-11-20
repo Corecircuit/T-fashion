@@ -1,1597 +1,194 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TREASURE | Luxury Fashion House</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.emailjs.com/dist/email.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        :root {
-            --gold: #D4AF37;
-            --gold-light: #F4E8C1;
-            --dark: #0a0a0a;
-            --charcoal: #1a1a1a;
-        }
-        
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--dark);
-            color: white;
-            overflow-x: hidden;
-        }
-        
-        .font-serif { font-family: 'Playfair Display', serif; }
-        .text-gold { color: var(--gold); }
-        .bg-gold { background-color: var(--gold); }
-        .border-gold { border-color: var(--gold); }
-        
-        /* Custom Cursor */
-        .cursor-dot, .cursor-outline {
-            position: fixed; top: 0; left: 0;
-            transform: translate(-50%, -50%); border-radius: 50%;
-            z-index: 9999; pointer-events: none;
-        }
-        .cursor-dot { width: 5px; height: 5px; background-color: var(--gold); }
-        .cursor-outline {
-            width: 30px; height: 30px;
-            border: 1px solid rgba(212, 175, 55, 0.5);
-            transition: width 0.2s, height 0.2s, background-color 0.2s;
-        }
-        
-        /* Grain Overlay */
-        .grain {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 9998; opacity: 0.03;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-        }
-        
-        /* Glass Effect */
-        .glass {
-            background: rgba(26, 26, 26, 0.8);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(212, 175, 55, 0.2);
-        }
-        
-        /* Loader */
-        .loader {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--dark); z-index: 10000;
-            display: flex; justify-content: center; align-items: center;
-            transition: opacity 0.5s ease;
-        }
-        .loader.hidden { opacity: 0; pointer-events: none; }
-        .loader-text { font-size: 2rem; letter-spacing: 0.5em; animation: pulse 2s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-        
-        /* Image Hover Effects */
-        .img-zoom { overflow: hidden; }
-        .img-zoom img { transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1); }
-        .img-zoom:hover img { transform: scale(1.1); }
-        
-        /* Navigation */
-        .nav-blur {
-            background: rgba(10, 10, 10, 0.8);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-        }
-        
-        /* Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: var(--dark); }
-        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
-        
-        /* Gallery Grid */
-        .gallery-item { break-inside: avoid; margin-bottom: 1.5rem; }
-        
-        /* Dashboard Cards */
-        .dashboard-card {
-            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(26, 26, 26, 0.8) 100%);
-            border: 1px solid rgba(212, 175, 55, 0.2);
-        }
-        
-        .status-badge {
-            background: linear-gradient(90deg, var(--gold), #B8941F);
-            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
-        }
-        
-        /* Credit Card Input */
-        .card-input {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.3s ease;
-        }
-        .card-input:focus {
-            border-color: var(--gold);
-            outline: none;
-            background: rgba(255, 255, 255, 0.08);
-        }
-        
-        /* Toast Notification */
-        .toast {
-            position: fixed; bottom: 30px; right: 30px;
-            background: var(--gold); color: black;
-            padding: 16px 24px; border-radius: 8px;
-            font-weight: 500; z-index: 10001;
-            transform: translateY(100px); opacity: 0;
-            transition: all 0.3s ease;
-        }
-        .toast.show { transform: translateY(0); opacity: 1; }
-        
-        /* Cart Badge */
-        .cart-badge {
-            position: absolute; top: -8px; right: -8px;
-            background: var(--gold); color: black;
-            font-size: 10px; font-weight: bold;
-            width: 18px; height: 18px;
-            border-radius: 50%; display: flex;
-            align-items: center; justify-content: center;
-        }
-        
-        /* Credit Card Visual */
-        .credit-card-visual {
-            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-        }
-        
-        /* Input autofill */
-        input:-webkit-autofill,
-        input:-webkit-autofill:hover,
-        input:-webkit-autofill:focus {
-            -webkit-text-fill-color: white;
-            -webkit-box-shadow: 0 0 0px 1000px #1a1a1a inset;
-            transition: background-color 5000s ease-in-out 0s;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Treasure — Fashion House</title>
+<meta name="description" content="Treasure is a fashion house in Lagos. Evening wear, ready to wear, tailoring and accessories.">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16110e;--ink2:#211a15;--bone:#efe7d8;--mute:#a79c8a;--brass:#c39a49;--ox:#4a1515;--line:rgba(239,231,216,.16);--serif:'Bodoni Moda','Didot','Times New Roman',serif;--sans:'Hanken Grotesk',system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--ink:#f3ecdf;--ink2:#e9e0cf;--bone:#1d1611;--mute:#6f6455;--brass:#8a6420;--line:rgba(29,22,17,.18)}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--ink);color:var(--bone);font:400 16px/1.6 var(--sans)}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}img{max-width:100%;display:block}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+#ld{position:fixed;inset:0;z-index:100;display:grid;place-items:center}
+#ld .p{position:absolute;top:0;bottom:0;width:50%;background:var(--ox);transition:transform 1.1s cubic-bezier(.77,0,.18,1)}
+#ld .l{left:0}#ld .r{right:0}#ld.open .l{transform:translateX(-101%)}#ld.open .r{transform:translateX(101%)}
+#ld.open .c{opacity:0;transition:opacity .35s}#ld.gone{display:none}
+.c{position:relative;width:min(560px,84vw);color:#efe7d8}
+.c .nm{font:400 13px/1 var(--sans);letter-spacing:.34em;margin:0 0 22px;color:#d9ccb3}
+.c .n{font:italic 400 clamp(64px,16vw,132px)/1 var(--serif);display:flex;align-items:baseline;gap:.15em}.c .n small{font:500 12px/1 var(--sans);letter-spacing:.08em;color:#c39a49}
+.tape{height:26px;margin-top:20px;position:relative;border-top:1px solid #c39a49}
+.tape i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#c39a49 0 1px,transparent 1px 12px);-webkit-mask:linear-gradient(#000 0 40%,transparent 40%);mask:linear-gradient(#000 0 40%,transparent 40%)}
+.tape u{position:absolute;left:0;top:-1px;height:3px;width:100%;background:#efe7d8;transform-origin:left;transform:scaleX(0)}
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 5vw 16px;background:linear-gradient(var(--ink),transparent)}
+.logo{font:italic 400 28px/1 var(--serif);text-decoration:none}
+nav{display:flex;gap:26px;align-items:center;font-size:14px}nav a{text-decoration:none;color:var(--mute)}nav a:hover,nav a[aria-current]{color:var(--bone)}
+.bag{background:none;border:1px solid var(--line);border-radius:99px;padding:7px 15px;font-size:14px}.bag span{color:var(--brass);margin-left:6px}
+main{min-height:100svh}
+.hero{min-height:100svh;position:relative;display:grid;align-content:end;padding:0 5vw 9vh;overflow:hidden}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,var(--ink))}
+.hero>*{position:relative;z-index:1}
+.hero h1{font:italic 400 clamp(70px,19vw,250px)/.84 var(--serif);margin:0;letter-spacing:-.02em;display:flex;overflow:hidden}
+.hero h1 b{font-weight:400;display:inline-block;transform:translateY(105%)}
+.ready .hero h1 b{transform:none;transition:transform 1.1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*60ms + 500ms)}
+.hero p{font-size:clamp(16px,2vw,20px);max-width:36ch;color:var(--mute);margin:26px 0 0 .2em}
+.btn{display:inline-block;border:0;background:var(--bone);color:var(--ink);padding:14px 26px;border-radius:99px;text-decoration:none;font-weight:500;margin:30px 14px 0 .2em}.btn.o{background:none;color:var(--bone);box-shadow:inset 0 0 0 1px var(--line)}
+.sec{padding:13vh 5vw 6vh}.sec h2,.pg h1{font:400 clamp(34px,6vw,72px)/1 var(--serif);margin:0 0 30px}
+.pg{padding:16vh 5vw 8vh;max-width:1300px;margin:auto}.pg>p.lead{color:var(--mute);max-width:56ch;margin:-8px 0 34px;font-size:18px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:36px;align-items:center}
+.bar button,.bar select{background:none;border:1px solid var(--line);border-radius:99px;padding:7px 16px;font-size:14px;color:var(--mute)}.bar select{margin-left:auto;background:var(--ink2)}
+.bar button[aria-pressed=true]{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:38px 24px}
+.pc{background:none;border:0;padding:0;text-align:left;width:100%}
+.ph{aspect-ratio:3/4;background:var(--ink2);overflow:hidden;position:relative;display:grid;place-items:center}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s}.pc:hover .ph img{transform:scale(1.04)}
+.ph em{font:italic 400 90px/1 var(--serif);color:var(--brass);opacity:.5}
+.pc h3{font:400 20px/1.2 var(--serif);margin:14px 0 2px}.pc p{margin:0;color:var(--mute);font-size:14px;display:flex;justify-content:space-between}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center}.two img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.two p{color:var(--mute);font-size:18px;max-width:50ch}
+.nl{display:flex;gap:10px;flex-wrap:wrap;max-width:460px}.nl input,.f input,.f textarea,.f select{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:13px 16px;width:100%}.nl input{flex:1 1 220px;width:auto;border-radius:99px}
+.nl button,.go{background:var(--brass);color:#16110e;border:0;border-radius:99px;padding:13px 26px;font-weight:600;text-align:center;text-decoration:none;display:block}
+.go[disabled]{opacity:.45}.go.o{background:none;color:var(--bone);box-shadow:inset 0 0 0 1px var(--line)}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--ink2);z-index:50;transform:translateX(102%);transition:transform .45s cubic-bezier(.2,.7,.2,1);padding:calc(22px + env(safe-area-inset-top,0px)) 24px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;border-left:1px solid var(--line);overflow:auto}
+.dr.on{transform:none}.dr h2{font:400 28px/1 var(--serif);margin:0 0 18px;display:flex;justify-content:space-between}.dr h2 button{background:none;border:0;font-size:26px;line-height:1}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.ln small{display:block;color:var(--mute)}.ln button{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;padding:0}
+.tot{display:flex;justify-content:space-between;font:400 22px/1 var(--serif);padding:18px 0}
+.sz{display:flex;gap:8px;flex-wrap:wrap}.sz button{border:1px solid var(--line);background:none;border-radius:8px;padding:8px 14px}.sz button[aria-pressed=true]{border-color:var(--brass);color:var(--brass)}
+.f label{display:block;font-size:13px;color:var(--mute);margin:14px 0 5px}.opt{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;font-size:14px}.opt small{display:block;color:var(--mute)}
+.err{color:#e58b7c;font-size:14px;margin:12px 0 0}.mt{color:var(--mute)}.ok{color:#8fc7a0}
+.sh{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}.sh.on{opacity:1;pointer-events:all}
+.acc{max-width:520px}.row{display:flex;justify-content:space-between;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}.row small{display:block;color:var(--mute)}
+.stat{display:inline-block;border:1px solid var(--brass);color:var(--brass);border-radius:99px;padding:2px 12px;font-size:12px;margin-top:4px}
+.demo{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--brass);color:#16110e;font-size:13px;text-align:center;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))}
+footer{padding:8vh 5vw calc(6vh + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;color:var(--mute);font-size:14px}footer .logo{color:var(--bone)}
+.toast{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--bone);color:var(--ink);padding:11px 20px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;z-index:70}.toast.on{transform:translate(-50%,0);opacity:1}
+@media(max-width:760px){nav a{display:none}.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
 </head>
-<body class="antialiased selection:bg-yellow-600 selection:text-white">
-
-    <!-- Loading Screen -->
-    <div class="loader" id="loader">
-        <div class="loader-text font-serif text-gold tracking-widest">TREASURE</div>
-    </div>
-
-    <!-- Grain Overlay -->
-    <div class="grain"></div>
-
-    <!-- Custom Cursor -->
-    <div class="cursor-dot hidden md:block"></div>
-    <div class="cursor-outline hidden md:block"></div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="toast">Message sent successfully!</div>
-
-    <!-- Navigation -->
-    <nav class="fixed w-full z-50 transition-all duration-500 py-6" id="navbar">
-        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
-            <a href="#" onclick="showPage('home')" class="font-serif text-2xl md:text-3xl tracking-widest text-white hover:text-gold transition-colors duration-300">
-                TREASURE
-            </a>
-            
-            <div class="hidden md:flex items-center space-x-12">
-                <a href="#" onclick="showPage('collections')" class="text-sm tracking-widest hover:text-gold transition-colors duration-300 uppercase">Collections</a>
-                <a href="#" onclick="showPage('home')" class="text-sm tracking-widest hover:text-gold transition-colors duration-300 uppercase">Maison</a>
-                <a href="#" onclick="showPage('home')" class="text-sm tracking-widest hover:text-gold transition-colors duration-300 uppercase">Contact</a>
-            </div>
-
-            <div class="flex items-center space-x-6">
-                <button onclick="toggleCart()" class="relative magnetic-btn flex items-center space-x-2 text-sm tracking-widest hover:text-gold transition-colors duration-300 uppercase group">
-                    <i data-lucide="shopping-bag" class="w-5 h-5 group-hover:rotate-12 transition-transform"></i>
-                    <span id="cartCount" class="cart-badge hidden">0</span>
-                </button>
-                <button id="accountBtn" onclick="toggleLogin()" class="magnetic-btn flex items-center space-x-2 text-sm tracking-widest hover:text-gold transition-colors duration-300 uppercase group">
-                    <i data-lucide="user" class="w-4 h-4 group-hover:rotate-12 transition-transform"></i>
-                    <span id="accountText" class="hidden md:inline">Account</span>
-                </button>
-                <button class="md:hidden" onclick="toggleMobileMenu()">
-                    <i data-lucide="menu" class="w-6 h-6"></i>
-                </button>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Mobile Menu -->
-    <div id="mobileMenu" class="fixed inset-0 bg-black z-40 transform translate-x-full transition-transform duration-500 md:hidden flex flex-col justify-center items-center space-y-8">
-        <button onclick="toggleMobileMenu()" class="absolute top-6 right-6">
-            <i data-lucide="x" class="w-8 h-8"></i>
-        </button>
-        <a href="#" onclick="showPage('home'); toggleMobileMenu()" class="font-serif text-3xl tracking-widest hover:text-gold transition-colors">Home</a>
-        <a href="#" onclick="showPage('collections'); toggleMobileMenu()" class="font-serif text-3xl tracking-widest hover:text-gold transition-colors">Collections</a>
-        <a href="#" onclick="showPage('dashboard'); toggleMobileMenu()" class="font-serif text-3xl tracking-widest hover:text-gold transition-colors">My Account</a>
-        <button onclick="toggleLogin(); toggleMobileMenu();" class="font-serif text-3xl tracking-widest text-gold">Login</button>
-    </div>
-
-    <!-- Shopping Cart Sidebar -->
-    <div id="cartSidebar" class="fixed inset-y-0 right-0 w-full md:w-96 bg-neutral-950 z-50 transform translate-x-full transition-transform duration-500 border-l border-white/10 overflow-y-auto">
-        <div class="p-6 h-full flex flex-col">
-            <div class="flex justify-between items-center mb-8">
-                <h2 class="font-serif text-2xl">Your Cart</h2>
-                <button onclick="toggleCart()" class="text-white/60 hover:text-white">
-                    <i data-lucide="x" class="w-6 h-6"></i>
-                </button>
-            </div>
-            
-            <div id="cartItems" class="flex-1 space-y-4 overflow-y-auto">
-                <!-- Cart items injected here -->
-                <div class="text-center text-white/40 py-12">
-                    <i data-lucide="shopping-bag" class="w-12 h-12 mx-auto mb-4 opacity-30"></i>
-                    <p>Your cart is empty</p>
-                </div>
-            </div>
-            
-            <div class="border-t border-white/10 pt-6 mt-6">
-                <div class="flex justify-between mb-4">
-                    <span class="text-white/60">Subtotal</span>
-                    <span id="cartSubtotal" class="font-medium">$0</span>
-                </div>
-                <div class="flex justify-between mb-6 text-lg">
-                    <span class="font-serif">Total</span>
-                    <span id="cartTotal" class="text-gold font-serif">$0</span>
-                </div>
-                <button onclick="openCheckout()" id="checkoutBtn" disabled class="w-full bg-gold text-black py-4 rounded-full font-medium tracking-widest uppercase hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                    Proceed to Checkout
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Login Modal -->
-    <div id="loginModal" class="fixed inset-0 z-50 hidden">
-        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="toggleLogin()"></div>
-        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-8">
-            <div class="glass rounded-2xl p-8 md:p-12 relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-32 h-32 bg-gold/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
-                <div class="absolute bottom-0 left-0 w-32 h-32 bg-gold/10 rounded-full blur-3xl -ml-16 -mb-16"></div>
-                
-                <button onclick="toggleLogin()" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors">
-                    <i data-lucide="x" class="w-6 h-6"></i>
-                </button>
-
-                <div class="relative z-10">
-                    <h2 class="font-serif text-3xl md:text-4xl mb-2 text-center tracking-widest">WELCOME</h2>
-                    <p class="text-center text-white/60 text-sm mb-8 tracking-widest uppercase">Enter the Exclusive World</p>
-
-                    <form onsubmit="handleLogin(event)" class="space-y-6">
-                        <div class="space-y-2">
-                            <label class="text-xs uppercase tracking-widest text-white/60">Email</label>
-                            <input type="email" id="loginEmail" required 
-                                class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-gold transition-colors"
-                                placeholder="your@email.com">
-                        </div>
-                        
-                        <div class="space-y-2">
-                            <label class="text-xs uppercase tracking-widest text-white/60">Password</label>
-                            <input type="password" required 
-                                class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-gold transition-colors"
-                                placeholder="••••••••">
-                        </div>
-
-                        <div class="flex justify-between items-center text-xs text-white/60">
-                            <label class="flex items-center space-x-2 cursor-pointer hover:text-white transition-colors">
-                                <input type="checkbox" class="accent-gold">
-                                <span>Remember me</span>
-                            </label>
-                            <a href="#" class="hover:text-gold transition-colors">Forgot Password?</a>
-                        </div>
-
-                        <button type="submit" 
-                            class="w-full bg-gold text-black font-medium py-4 rounded-lg hover:bg-white transition-all duration-300 transform hover:scale-[1.02] tracking-widest uppercase text-sm">
-                            Sign In
-                        </button>
-                    </form>
-
-                    <div class="mt-8 text-center">
-                        <p class="text-white/60 text-sm mb-4">Or continue with</p>
-                        <div class="flex justify-center space-x-4">
-                            <button onclick="socialLogin('instagram')" class="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:border-gold hover:text-gold transition-all duration-300">
-                                <i data-lucide="instagram" class="w-5 h-5"></i>
-                            </button>
-                            <button onclick="socialLogin('google')" class="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:border-gold hover:text-gold transition-all duration-300">
-                                <i data-lucide="mail" class="w-5 h-5"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <p class="mt-8 text-center text-sm text-white/60">
-                        Don't have an account? 
-                        <a href="#" onclick="showSignup()" class="text-gold hover:underline">Join the Club</a>
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Checkout Modal -->
-    <div id="checkoutModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeCheckout()"></div>
-        <div class="relative min-h-screen md:min-h-0 md:absolute md:top-10 md:left-1/2 md:transform md:-translate-x-1/2 w-full md:max-w-2xl p-4 md:p-8">
-            <div class="glass rounded-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
-                <div class="p-6 md:p-8">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="font-serif text-3xl">Secure Checkout</h2>
-                        <button onclick="closeCheckout()" class="text-white/60 hover:text-white">
-                            <i data-lucide="x" class="w-6 h-6"></i>
-                        </button>
-                    </div>
-
-                    <!-- Order Summary -->
-                    <div class="bg-white/5 rounded-lg p-4 mb-6">
-                        <h3 class="text-sm uppercase tracking-widest text-white/60 mb-3">Order Summary</h3>
-                        <div id="checkoutItems" class="space-y-2 mb-3">
-                            <!-- Items injected here -->
-                        </div>
-                        <div class="border-t border-white/10 pt-3 flex justify-between">
-                            <span class="font-serif text-lg">Total</span>
-                            <span id="checkoutTotal" class="text-gold font-serif text-xl">$0</span>
-                        </div>
-                    </div>
-
-                    <!-- Credit Card Visual -->
-                    <div class="credit-card-visual rounded-xl p-6 mb-6 relative overflow-hidden">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-gold/20 rounded-full blur-2xl -mr-10 -mt-10"></div>
-                        <div class="relative z-10">
-                            <div class="flex justify-between items-start mb-8">
-                                <i data-lucide="credit-card" class="w-10 h-10 text-gold"></i>
-                                <span class="text-sm text-white/60">TREASURE VIP</span>
-                            </div>
-                            <div class="mb-6">
-                                <div class="text-xs text-white/40 mb-1">Card Number</div>
-                                <div id="displayCardNumber" class="font-mono text-xl tracking-widest">#### #### #### ####</div>
-                            </div>
-                            <div class="flex justify-between">
-                                <div>
-                                    <div class="text-xs text-white/40 mb-1">Card Holder</div>
-                                    <div id="displayCardName" class="text-sm uppercase tracking-wider">YOUR NAME</div>
-                                </div>
-                                <div>
-                                    <div class="text-xs text-white/40 mb-1">Expires</div>
-                                    <div id="displayCardExpiry" class="text-sm tracking-wider">MM/YY</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Payment Form -->
-                    <form onsubmit="processPayment(event)" class="space-y-4">
-                        <div>
-                            <label class="text-xs uppercase tracking-widest text-white/60 mb-2 block">Card Number</label>
-                            <div class="relative">
-                                <input type="text" id="cardNumber" required maxlength="19"
-                                    class="card-input w-full rounded-lg px-4 py-3 text-white placeholder-white/30 font-mono"
-                                    placeholder="0000 0000 0000 0000"
-                                    oninput="formatCardNumber(this); updateCardDisplay()">
-                                <i data-lucide="credit-card" class="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/30"></i>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="text-xs uppercase tracking-widest text-white/60 mb-2 block">Card Holder Name</label>
-                            <input type="text" id="cardName" required
-                                class="card-input w-full rounded-lg px-4 py-3 text-white placeholder-white/30 uppercase"
-                                placeholder="JOHN DOE"
-                                oninput="updateCardDisplay()">
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-xs uppercase tracking-widest text-white/60 mb-2 block">Expiry Date</label>
-                                <input type="text" id="cardExpiry" required maxlength="5"
-                                    class="card-input w-full rounded-lg px-4 py-3 text-white placeholder-white/30 font-mono"
-                                    placeholder="MM/YY"
-                                    oninput="formatExpiry(this); updateCardDisplay()">
-                            </div>
-                            <div>
-                                <label class="text-xs uppercase tracking-widest text-white/60 mb-2 block">CVV</label>
-                                <div class="relative">
-                                    <input type="password" id="cardCVV" required maxlength="4"
-                                        class="card-input w-full rounded-lg px-4 py-3 text-white placeholder-white/30 font-mono"
-                                        placeholder="123">
-                                    <i data-lucide="lock" class="absolute right-4 top-1/2 transform -translate-y-1/2 w-4 h-4 text-white/30"></i>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="pt-4">
-                            <button type="submit" id="payButton"
-                                class="w-full bg-gold text-black py-4 rounded-lg font-medium tracking-widest uppercase hover:bg-white transition-all duration-300 flex items-center justify-center gap-2">
-                                <span>Complete Purchase</span>
-                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-
-                        <div class="flex items-center justify-center gap-2 text-xs text-white/40">
-                            <i data-lucide="shield-check" class="w-4 h-4"></i>
-                            <span>256-bit SSL Encrypted & Secure</span>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- PAGE: HOME -->
-    <div id="homePage" class="page-section">
-        <!-- Hero Section -->
-        <section class="relative h-screen w-full overflow-hidden flex items-center justify-center">
-            <div class="absolute inset-0 z-0">
-                <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/90 z-10"></div>
-                <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=2532&auto=format&fit=crop" 
-                     alt="Luxury Fashion" class="w-full h-full object-cover scale-110" id="heroImage">
-            </div>
-
-            <div class="relative z-20 text-center px-6 max-w-5xl mx-auto">
-                <p class="text-gold text-sm md:text-base tracking-[0.3em] uppercase mb-6 opacity-0" id="heroSubtitle">
-                    Est. 2024 • Lagos • Paris
-                </p>
-                <h1 class="font-serif text-5xl md:text-7xl lg:text-9xl mb-8 leading-tight overflow-hidden">
-                    <span class="block reveal-text">
-                        <span class="char">T</span><span class="char">R</span><span class="char">E</span><span class="char">A</span><span class="char">S</span><span class="char">U</span><span class="char">R</span><span class="char">E</span>
-                    </span>
-                </h1>
-                <p class="text-lg md:text-xl text-white/80 max-w-2xl mx-auto mb-12 font-light leading-relaxed opacity-0" id="heroText">
-                    Where contemporary African elegance meets global haute couture. Crafted for the distinguished individual.
-                </p>
-                <div class="flex flex-col md:flex-row gap-4 justify-center items-center opacity-0" id="heroButtons">
-                    <button onclick="showPage('collections')" class="magnetic-btn px-8 py-4 bg-gold text-black font-medium tracking-widest uppercase text-sm hover:bg-white transition-all duration-300 rounded-full">
-                        Explore Collection
-                    </button>
-                    <button onclick="scrollToSection('about')" class="magnetic-btn px-8 py-4 border border-white/30 text-white font-medium tracking-widest uppercase text-sm hover:border-gold hover:text-gold transition-all duration-300 rounded-full">
-                        Our Story
-                    </button>
-                </div>
-            </div>
-
-            <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 animate-bounce">
-                <i data-lucide="chevron-down" class="w-6 h-6 text-white/50"></i>
-            </div>
-        </section>
-
-        <!-- Featured Collection Preview -->
-        <section id="collections" class="py-24 md:py-32 px-6 relative">
-            <div class="max-w-7xl mx-auto">
-                <div class="flex flex-col md:flex-row justify-between items-end mb-16 md:mb-24">
-                    <div>
-                        <p class="text-gold text-sm tracking-[0.3em] uppercase mb-4">Current Season</p>
-                        <h2 class="font-serif text-4xl md:text-6xl lg:text-7xl">The Golden<br/>Era Collection</h2>
-                    </div>
-                    <div class="mt-6 md:mt-0">
-                        <button onclick="showPage('collections')" class="group flex items-center space-x-2 text-sm tracking-widest uppercase hover:text-gold transition-colors">
-                            <span>View All</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-2 transition-transform"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <!-- Featured Items -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Velvet Sovereign Gown', '$2,400', 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=800', 'Evening Wear')">
-                        <div class="img-zoom aspect-[3/4] bg-neutral-900 mb-6 relative overflow-hidden rounded-lg">
-                            <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                                <span class="px-6 py-3 bg-white text-black text-sm tracking-widest uppercase rounded-full">Quick View</span>
-                            </div>
-                        </div>
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <h3 class="font-serif text-xl mb-1 group-hover:text-gold transition-colors">Velvet Sovereign Gown</h3>
-                                <p class="text-white/60 text-sm">Evening Wear</p>
-                            </div>
-                            <span class="text-gold font-medium">$2,400</span>
-                        </div>
-                    </div>
-
-                    <div class="group cursor-pointer lg:mt-12" onclick="openProductModal('Amber Silk Ensemble', '$1,850', 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800', 'Ready to Wear')">
-                        <div class="img-zoom aspect-[3/4] bg-neutral-900 mb-6 relative overflow-hidden rounded-lg">
-                            <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                                <span class="px-6 py-3 bg-white text-black text-sm tracking-widest uppercase rounded-full">Quick View</span>
-                            </div>
-                        </div>
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <h3 class="font-serif text-xl mb-1 group-hover:text-gold transition-colors">Amber Silk Ensemble</h3>
-                                <p class="text-white/60 text-sm">Ready to Wear</p>
-                            </div>
-                            <span class="text-gold font-medium">$1,850</span>
-                        </div>
-                    </div>
-
-                    <div class="group cursor-pointer" onclick="openProductModal('Heritage Leather Bag', '$3,200', 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=800', 'Accessories')">
-                        <div class="img-zoom aspect-[3/4] bg-neutral-900 mb-6 relative overflow-hidden rounded-lg">
-                            <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                                <span class="px-6 py-3 bg-white text-black text-sm tracking-widest uppercase rounded-full">Quick View</span>
-                            </div>
-                        </div>
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <h3 class="font-serif text-xl mb-1 group-hover:text-gold transition-colors">Heritage Leather Bag</h3>
-                                <p class="text-white/60 text-sm">Accessories</p>
-                            </div>
-                            <span class="text-gold font-medium">$3,200</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-16 text-center">
-                    <button onclick="showPage('collections')" class="px-12 py-4 border border-gold text-gold font-medium tracking-widest uppercase text-sm hover:bg-gold hover:text-black transition-all duration-300 rounded-full">
-                        View Full Collection
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- About Section -->
-        <section id="about" class="py-24 md:py-32 px-6 bg-neutral-950 relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl"></div>
-            <div class="absolute bottom-0 left-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl"></div>
-            
-            <div class="max-w-7xl mx-auto relative z-10">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-                    <div class="order-2 lg:order-1">
-                        <div class="relative">
-                            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=1000&auto=format&fit=crop" class="w-full rounded-lg shadow-2xl">
-                            <div class="absolute -bottom-8 -right-8 w-48 h-48 border border-gold/30 rounded-lg hidden md:block"></div>
-                            <div class="absolute -top-8 -left-8 w-48 h-48 border border-gold/30 rounded-lg hidden md:block"></div>
-                        </div>
-                    </div>
-                    
-                    <div class="order-1 lg:order-2">
-                        <p class="text-gold text-sm tracking-[0.3em] uppercase mb-6">The Maison</p>
-                        <h2 class="font-serif text-4xl md:text-5xl lg:text-6xl mb-8 leading-tight">
-                            Crafting Elegance<br/>Since 2024
-                        </h2>
-                        <div class="space-y-6 text-white/70 leading-relaxed">
-                            <p>Treasure represents the pinnacle of contemporary luxury fashion, born from a vision to blend rich African heritage with modern haute couture.</p>
-                            <p>Our ateliers span from Lagos to Paris, bringing together master artisans who dedicate countless hours to perfecting every detail.</p>
-                        </div>
-                        
-                        <div class="mt-10 flex items-center space-x-8">
-                            <div><span class="block font-serif text-3xl text-gold">15+</span><span class="text-sm text-white/60 uppercase tracking-widest">Countries</span></div>
-                            <div class="w-px h-12 bg-white/20"></div>
-                            <div><span class="block font-serif text-3xl text-gold">100%</span><span class="text-sm text-white/60 uppercase tracking-widest">Artisan Made</span></div>
-                            <div class="w-px h-12 bg-white/20"></div>
-                            <div><span class="block font-serif text-3xl text-gold">24/7</span><span class="text-sm text-white/60 uppercase tracking-widest">Concierge</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Contact Section -->
-        <section id="contact" class="py-24 md:py-32 px-6 bg-neutral-950 relative">
-            <div class="max-w-4xl mx-auto text-center">
-                <p class="text-gold text-sm tracking-[0.3em] uppercase mb-6">Connect</p>
-                <h2 class="font-serif text-4xl md:text-6xl mb-8">Join the Inner Circle</h2>
-                <p class="text-white/70 text-lg mb-12 max-w-2xl mx-auto">
-                    Be the first to discover exclusive collections, private events, and bespoke services. 
-                    Join our VIP membership for early access.
-                </p>
-
-                <div class="flex flex-col md:flex-row justify-center items-center gap-8 mb-16">
-                    <a href="mailto:treasureadigun9@gmail.com" class="group flex items-center space-x-3 px-8 py-4 border border-white/20 rounded-full hover:border-gold hover:bg-gold/5 transition-all duration-300">
-                        <i data-lucide="mail" class="w-5 h-5 text-gold"></i>
-                        <span class="tracking-widest text-sm">treasureadigun9@gmail.com</span>
-                    </a>
-                    
-                    <a href="https://instagram.com/dfw_treasure13" target="_blank" class="group flex items-center space-x-3 px-8 py-4 border border-white/20 rounded-full hover:border-gold hover:bg-gold/5 transition-all duration-300">
-                        <i data-lucide="instagram" class="w-5 h-5 text-gold"></i>
-                        <span class="tracking-widest text-sm">@dfw_treasure13</span>
-                    </a>
-                </div>
-
-                <!-- Newsletter Form -->
-                <div class="max-w-md mx-auto">
-                    <form id="newsletterForm" onsubmit="handleNewsletterSubmit(event)" class="flex flex-col md:flex-row gap-4">
-                        <input type="email" id="newsletterEmail" placeholder="Enter your email" required
-                               class="flex-1 bg-white/5 border border-white/10 rounded-full px-6 py-4 text-white placeholder-white/30 focus:outline-none focus:border-gold transition-colors">
-                        <button type="submit" id="subscribeBtn"
-                                class="px-8 py-4 bg-gold text-black font-medium tracking-widest uppercase text-sm rounded-full hover:bg-white transition-all duration-300">
-                            Subscribe
-                        </button>
-                    </form>
-                    <p class="mt-4 text-xs text-white/40">Join 2,000+ VIP members worldwide.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Footer -->
-        <footer class="py-12 px-6 border-t border-white/10">
-            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-                <div class="font-serif text-2xl tracking-widest">TREASURE</div>
-                <div class="flex space-x-8 text-sm text-white/60">
-                    <a href="#" class="hover:text-gold transition-colors">Privacy</a>
-                    <a href="#" class="hover:text-gold transition-colors">Terms</a>
-                    <a href="#" class="hover:text-gold transition-colors">Shipping</a>
-                </div>
-                <div class="flex space-x-6">
-                    <a href="https://instagram.com/dfw_treasure13" target="_blank" class="text-white/60 hover:text-gold transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
-                    <a href="mailto:treasureadigun9@gmail.com" class="text-white/60 hover:text-gold transition-colors"><i data-lucide="mail" class="w-5 h-5"></i></a>
-                </div>
-            </div>
-            <div class="max-w-7xl mx-auto mt-8 pt-8 border-t border-white/5 text-center text-xs text-white/40">
-                <p>&copy; 2024 Treasure Fashion House. All rights reserved.</p>
-            </div>
-        </footer>
-    </div>
-
-    <!-- PAGE: FULL COLLECTIONS -->
-    <div id="collectionsPage" class="page-section hidden pt-24">
-        <div class="min-h-screen bg-neutral-950">
-            <div class="px-6 py-12 max-w-7xl mx-auto">
-                <div class="flex flex-col md:flex-row justify-between items-end mb-12">
-                    <div>
-                        <p class="text-gold text-sm tracking-[0.3em] uppercase mb-4">Archive 2024</p>
-                        <h1 class="font-serif text-5xl md:text-7xl">The Complete<br/>Collection</h1>
-                    </div>
-                    <div class="mt-6 md:mt-0 flex gap-4">
-                        <select class="bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-gold">
-                            <option>All Categories</option>
-                            <option>Evening Wear</option>
-                            <option>Ready to Wear</option>
-                            <option>Accessories</option>
-                            <option>Footwear</option>
-                        </select>
-                        <select class="bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-gold">
-                            <option>Sort by: Newest</option>
-                            <option>Price: High to Low</option>
-                            <option>Price: Low to High</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
-                    <!-- Collection Items -->
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Velvet Sovereign Gown', '$2,400', 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=800', 'Evening Wear')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Velvet Sovereign Gown</h3>
-                                    <p class="text-gold">$2,400</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Midnight Silk Blazer', '$1,650', 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=800', 'Ready to Wear')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Midnight Silk Blazer</h3>
-                                    <p class="text-gold">$1,650</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Golden Hour Dress', '$3,200', 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=800', 'Evening Wear')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Golden Hour Dress</h3>
-                                    <p class="text-gold">$3,200</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Heritage Leather Tote', '$2,800', 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=800', 'Accessories')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Heritage Leather Tote</h3>
-                                    <p class="text-gold">$2,800</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Obsidian Heels', '$950', 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=800', 'Footwear')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Obsidian Heels</h3>
-                                    <p class="text-gold">$950</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Amber Silk Ensemble', '$1,850', 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800', 'Ready to Wear')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Amber Silk Ensemble</h3>
-                                    <p class="text-gold">$1,850</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Royal Velvet Cape', '$4,500', 'https://images.unsplash.com/photo-1550614000-4b9519e02a48?q=80&w=800', 'Evening Wear')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1550614000-4b9519e02a48?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Royal Velvet Cape</h3>
-                                    <p class="text-gold">$4,500</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Diamond Clutch', '$1,200', 'https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?q=80&w=800', 'Accessories')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Diamond Clutch</h3>
-                                    <p class="text-gold">$1,200</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Onyx Men\'s Suit', '$3,800', 'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?q=80&w=800', 'Menswear')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Onyx Men's Suit</h3>
-                                    <p class="text-gold">$3,800</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Pearl Embellished Gown', '$5,200', 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?q=80&w=800', 'Evening Wear')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Pearl Embellished Gown</h3>
-                                    <p class="text-gold">$5,200</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Suede Ankle Boots', '$780', 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?q=80&w=800', 'Footwear')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1608256246200-53e635b5b65f?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Suede Ankle Boots</h3>
-                                    <p class="text-gold">$780</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gallery-item group cursor-pointer" onclick="openProductModal('Gold Statement Necklace', '$2,100', 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=800', 'Jewelry')">
-                        <div class="img-zoom relative overflow-hidden rounded-lg bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=800&auto=format&fit=crop" class="w-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <div class="absolute bottom-4 left-4 right-4">
-                                    <h3 class="font-serif text-xl mb-1">Gold Statement Necklace</h3>
-                                    <p class="text-gold">$2,100</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-16 text-center">
-                    <button class="px-12 py-4 border border-white/20 text-white/60 font-medium tracking-widest uppercase text-sm hover:border-gold hover:text-gold transition-all duration-300 rounded-full">
-                        Load More
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <footer class="py-12 px-6 border-t border-white/10 bg-black">
-            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-                <div class="font-serif text-2xl tracking-widest">TREASURE</div>
-                <div class="flex space-x-6">
-                    <a href="https://instagram.com/dfw_treasure13" target="_blank" class="text-white/60 hover:text-gold transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
-                    <a href="mailto:treasureadigun9@gmail.com" class="text-white/60 hover:text-gold transition-colors"><i data-lucide="mail" class="w-5 h-5"></i></a>
-                </div>
-            </div>
-        </footer>
-    </div>
-
-    <!-- PAGE: MEMBER DASHBOARD -->
-    <div id="dashboardPage" class="page-section hidden pt-24 min-h-screen bg-neutral-950">
-        <div class="max-w-7xl mx-auto px-6 py-12">
-            <!-- Dashboard Header -->
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
-                <div>
-                    <div class="flex items-center gap-4 mb-2">
-                        <h1 class="font-serif text-4xl md:text-5xl">Welcome Back, <span id="userName">Treasure</span></h1>
-                        <span class="status-badge px-4 py-1 rounded-full text-xs font-bold text-black uppercase tracking-wider">VIP Member</span>
-                    </div>
-                    <p class="text-white/60">Member since 2024 • Inner Circle Tier</p>
-                </div>
-                <div class="flex gap-4">
-                    <button onclick="showPage('collections')" class="px-6 py-3 border border-gold text-gold rounded-full hover:bg-gold hover:text-black transition-all duration-300 text-sm tracking-widest uppercase">
-                        Shop Now
-                    </button>
-                    <button onclick="logout()" class="px-6 py-3 border border-white/20 text-white/60 rounded-full hover:border-red-500 hover:text-red-500 transition-all duration-300 text-sm tracking-widest uppercase">
-                        Sign Out
-                    </button>
-                </div>
-            </div>
-
-            <!-- Stats Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
-                <div class="dashboard-card p-6 rounded-2xl">
-                    <div class="flex items-center justify-between mb-4">
-                        <i data-lucide="shopping-bag" class="w-8 h-8 text-gold"></i>
-                        <span class="text-2xl font-serif" id="orderCount">0</span>
-                    </div>
-                    <p class="text-white/60 text-sm uppercase tracking-widest">Orders Placed</p>
-                </div>
-                
-                <div class="dashboard-card p-6 rounded-2xl">
-                    <div class="flex items-center justify-between mb-4">
-                        <i data-lucide="heart" class="w-8 h-8 text-gold"></i>
-                        <span class="text-2xl font-serif">12</span>
-                    </div>
-                    <p class="text-white/60 text-sm uppercase tracking-widest">Wishlist Items</p>
-                </div>
-                
-                <div class="dashboard-card p-6 rounded-2xl">
-                    <div class="flex items-center justify-between mb-4">
-                        <i data-lucide="gift" class="w-8 h-8 text-gold"></i>
-                        <span class="text-2xl font-serif">2,450</span>
-                    </div>
-                    <p class="text-white/60 text-sm uppercase tracking-widest">Reward Points</p>
-                </div>
-                
-                <div class="dashboard-card p-6 rounded-2xl">
-                    <div class="flex items-center justify-between mb-4">
-                        <i data-lucide="calendar" class="w-8 h-8 text-gold"></i>
-                        <span class="text-2xl font-serif">3</span>
-                    </div>
-                    <p class="text-white/60 text-sm uppercase tracking-widest">Upcoming Events</p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
-                <!-- Recent Orders -->
-                <div class="lg:col-span-2 dashboard-card rounded-2xl p-8">
-                    <h3 class="font-serif text-2xl mb-6">Recent Orders</h3>
-                    <div id="recentOrdersList" class="space-y-4">
-                        <div class="text-center text-white/40 py-8">No orders yet. Start shopping!</div>
-                    </div>
-                    <button class="w-full mt-6 py-3 border border-white/20 rounded-lg text-sm uppercase tracking-widest hover:border-gold hover:text-gold transition-colors">
-                        View All Orders
-                    </button>
-                </div>
-
-                <!-- VIP Benefits -->
-                <div class="dashboard-card rounded-2xl p-8">
-                    <h3 class="font-serif text-2xl mb-6">VIP Benefits</h3>
-                    <div class="space-y-4">
-                        <div class="flex items-start gap-4">
-                            <div class="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center flex-shrink-0">
-                                <i data-lucide="star" class="w-5 h-5 text-gold"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-medium mb-1">Early Access</h4>
-                                <p class="text-sm text-white/60">24 hours before public release</p>
-                            </div>
-                        </div>
-                        
-                        <div class="flex items-start gap-4">
-                            <div class="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center flex-shrink-0">
-                                <i data-lucide="truck" class="w-5 h-5 text-gold"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-medium mb-1">Complimentary Shipping</h4>
-                                <p class="text-sm text-white/60">Worldwide express delivery</p>
-                            </div>
-                        </div>
-                        
-                        <div class="flex items-start gap-4">
-                            <div class="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center flex-shrink-0">
-                                <i data-lucide="user" class="w-5 h-5 text-gold"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-medium mb-1">Personal Stylist</h4>
-                                <p class="text-sm text-white/60">1-on-1 consultation sessions</p>
-                            </div>
-                        </div>
-                        
-                        <div class="flex items-start gap-4">
-                            <div class="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center flex-shrink-0">
-                                <i data-lucide="ticket" class="w-5 h-5 text-gold"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-medium mb-1">Exclusive Events</h4>
-                                <p class="text-sm text-white/60">Fashion shows & private sales</p>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="mt-8 p-4 bg-gold/10 rounded-lg border border-gold/30">
-                        <p class="text-sm text-center text-gold">Your next reward: Free garment bag at 3,000 points</p>
-                        <div class="w-full bg-white/10 h-2 rounded-full mt-3">
-                            <div class="bg-gold h-2 rounded-full" style="width: 82%"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- EXPANDED: Recommended for You (12 Items) -->
-            <div>
-                <div class="flex justify-between items-center mb-8">
-                    <h3 class="font-serif text-3xl">Curated For You</h3>
-                    <button onclick="showPage('collections')" class="text-sm text-gold hover:underline">View All Collections</button>
-                </div>
-                
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    <!-- Item 1 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Silk Evening Gown', '$3,400', 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=600', 'Evening Wear')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Silk Evening Gown</h4>
-                        <p class="text-gold text-sm">$3,400</p>
-                    </div>
-
-                    <!-- Item 2 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Cashmere Overcoat', '$4,200', 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?q=80&w=600', 'Outerwear')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1539533018447-63fcce2678e3?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Cashmere Overcoat</h4>
-                        <p class="text-gold text-sm">$4,200</p>
-                    </div>
-
-                    <!-- Item 3 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Designer Sunglasses', '$650', 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?q=80&w=600', 'Accessories')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Designer Sunglasses</h4>
-                        <p class="text-gold text-sm">$650</p>
-                    </div>
-
-                    <!-- Item 4 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Leather Crossbody', '$1,800', 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=600', 'Accessories')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Leather Crossbody</h4>
-                        <p class="text-gold text-sm">$1,800</p>
-                    </div>
-
-                    <!-- Item 5 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Velvet Blazer', '$2,100', 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=600', 'Ready to Wear')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Velvet Blazer</h4>
-                        <p class="text-gold text-sm">$2,100</p>
-                    </div>
-
-                    <!-- Item 6 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Gold Hoop Earrings', '$890', 'https://images.unsplash.com/photo-1630019852942-f89202989a59?q=80&w=600', 'Jewelry')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1630019852942-f89202989a59?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Gold Hoop Earrings</h4>
-                        <p class="text-gold text-sm">$890</p>
-                    </div>
-
-                    <!-- Item 7 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Satin Cocktail Dress', '$2,750', 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?q=80&w=600', 'Evening Wear')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Satin Cocktail Dress</h4>
-                        <p class="text-gold text-sm">$2,750</p>
-                    </div>
-
-                    <!-- Item 8 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Python Leather Boots', '$1,450', 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?q=80&w=600', 'Footwear')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1608256246200-53e635b5b65f?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Python Leather Boots</h4>
-                        <p class="text-gold text-sm">$1,450</p>
-                    </div>
-
-                    <!-- Item 9 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Silk Scarf', '$450', 'https://images.unsplash.com/photo-1584030373081-f37b7bb4fa33?q=80&w=600', 'Accessories')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1584030373081-f37b7bb4fa33?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Silk Scarf</h4>
-                        <p class="text-gold text-sm">$450</p>
-                    </div>
-
-                    <!-- Item 10 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Leather Belt', '$320', 'https://images.unsplash.com/photo-1624222247344-550fb60583dc?q=80&w=600', 'Accessories')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1624222247344-550fb60583dc?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Leather Belt</h4>
-                        <p class="text-gold text-sm">$320</p>
-                    </div>
-
-                    <!-- Item 11 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Evening Clutch', '$890', 'https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?q=80&w=600', 'Accessories')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Evening Clutch</h4>
-                        <p class="text-gold text-sm">$890</p>
-                    </div>
-
-                    <!-- Item 12 -->
-                    <div class="group cursor-pointer" onclick="openProductModal('Wool Trench Coat', '$3,600', 'https://images.unsplash.com/photo-1544022613-e87ca75a784a?q=80&w=600', 'Outerwear')">
-                        <div class="img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-neutral-900">
-                            <img src="https://images.unsplash.com/photo-1544022613-e87ca75a784a?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover">
-                        </div>
-                        <h4 class="font-medium group-hover:text-gold transition-colors text-sm md:text-base">Wool Trench Coat</h4>
-                        <p class="text-gold text-sm">$3,600</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Product Modal -->
-    <div id="productModal" class="fixed inset-0 z-50 hidden">
-        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeProductModal()"></div>
-        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl p-4">
-            <div class="glass rounded-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
-                <button onclick="closeProductModal()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-black/50 rounded-full flex items-center justify-center hover:bg-gold hover:text-black transition-colors">
-                    <i data-lucide="x" class="w-6 h-6"></i>
-                </button>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2">
-                    <div class="aspect-[3/4] md:aspect-auto">
-                        <img id="modalImage" src="" class="w-full h-full object-cover">
-                    </div>
-                    <div class="p-8 md:p-12 flex flex-col justify-center">
-                        <p id="modalCategory" class="text-gold text-sm tracking-widest uppercase mb-2">Category</p>
-                        <h2 id="modalTitle" class="font-serif text-3xl md:text-4xl mb-4"></h2>
-                        <p id="modalPrice" class="text-2xl text-gold font-medium mb-6"></p>
-                        
-                        <p class="text-white/70 mb-8 leading-relaxed">
-                            Handcrafted by master artisans using the finest materials. 
-                            This piece features intricate detailing and represents the pinnacle of luxury fashion.
-                            Limited edition - only 50 pieces worldwide.
-                        </p>
-                        
-                        <div class="space-y-4 mb-8">
-                            <div class="flex justify-between text-sm border-b border-white/10 pb-2">
-                                <span class="text-white/60">Material</span>
-                                <span>Italian Silk / Gold Thread</span>
-                            </div>
-                            <div class="flex justify-between text-sm border-b border-white/10 pb-2">
-                                <span class="text-white/60">Made In</span>
-                                <span>Paris, France</span>
-                            </div>
-                            <div class="flex justify-between text-sm border-b border-white/10 pb-2">
-                                <span class="text-white/60">Shipping</span>
-                                <span>Express Worldwide</span>
-                            </div>
-                        </div>
-                        
-                        <div class="flex gap-4">
-                            <button onclick="addToCartFromModal()" class="flex-1 bg-gold text-black py-4 rounded-full font-medium tracking-widest uppercase hover:bg-white transition-colors flex items-center justify-center gap-2">
-                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                            <button class="w-14 h-14 border border-white/20 rounded-full flex items-center justify-center hover:border-gold hover:text-gold transition-colors">
-                                <i data-lucide="heart" class="w-6 h-6"></i>
-                            </button>
-                        </div>
-                        
-                        <p class="mt-6 text-xs text-white/40 text-center">Free returns within 30 days • Authenticity guaranteed</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Initialize EmailJS with your credentials
-        // Sign up at https://www.emailjs.com/ to get your credentials
-        (function() {
-            // Replace with your actual EmailJS credentials
-            emailjs.init("YOUR_PUBLIC_KEY");
-        })();
-
-        // Initialize Lucide icons
-        lucide.createIcons();
-
-        // Global State
-        let currentUser = null;
-        let cart = [];
-        let orders = [];
-        let currentModalProduct = null;
-
-        // Product Database
-        const products = [
-            { id: 1, name: 'Velvet Sovereign Gown', price: 2400, image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=800', category: 'Evening Wear' },
-            { id: 2, name: 'Amber Silk Ensemble', price: 1850, image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800', category: 'Ready to Wear' },
-            { id: 3, name: 'Heritage Leather Bag', price: 3200, image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=800', category: 'Accessories' },
-            { id: 4, name: 'Midnight Silk Blazer', price: 1650, image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=800', category: 'Ready to Wear' },
-            { id: 5, name: 'Golden Hour Dress', price: 3200, image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=800', category: 'Evening Wear' },
-            { id: 6, name: 'Obsidian Heels', price: 950, image: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=800', category: 'Footwear' },
-            { id: 7, name: 'Royal Velvet Cape', price: 4500, image: 'https://images.unsplash.com/photo-1550614000-4b9519e02a48?q=80&w=800', category: 'Evening Wear' },
-            { id: 8, name: 'Diamond Clutch', price: 1200, image: 'https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?q=80&w=800', category: 'Accessories' },
-            { id: 9, name: 'Onyx Men\'s Suit', price: 3800, image: 'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?q=80&w=800', category: 'Menswear' },
-            { id: 10, name: 'Pearl Embellished Gown', price: 5200, image: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?q=80&w=800', category: 'Evening Wear' },
-            { id: 11, name: 'Suede Ankle Boots', price: 780, image: 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?q=80&w=800', category: 'Footwear' },
-            { id: 12, name: 'Gold Statement Necklace', price: 2100, image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=800', category: 'Jewelry' }
-        ];
-
-        // Loading screen
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                document.getElementById('loader').classList.add('hidden');
-                initAnimations();
-            }, 1500);
-        });
-
-        // Custom cursor
-        const cursorDot = document.querySelector('.cursor-dot');
-        const cursorOutline = document.querySelector('.cursor-outline');
-        
-        window.addEventListener('mousemove', (e) => {
-            const posX = e.clientX;
-            const posY = e.clientY;
-            cursorDot.style.left = `${posX}px`;
-            cursorDot.style.top = `${posY}px`;
-            cursorOutline.animate({
-                left: `${posX}px`,
-                top: `${posY}px`
-            }, { duration: 500, fill: "forwards" });
-        });
-
-        // Page Navigation
-        function showPage(pageName) {
-            document.querySelectorAll('.page-section').forEach(page => page.classList.add('hidden'));
-            
-            if (pageName === 'home') {
-                document.getElementById('homePage').classList.remove('hidden');
-                window.scrollTo(0, 0);
-            } else if (pageName === 'collections') {
-                document.getElementById('collectionsPage').classList.remove('hidden');
-                window.scrollTo(0, 0);
-            } else if (pageName === 'dashboard') {
-                if (!currentUser) {
-                    toggleLogin();
-                    return;
-                }
-                document.getElementById('dashboardPage').classList.remove('hidden');
-                window.scrollTo(0, 0);
-            }
-            
-            document.getElementById('mobileMenu').classList.add('translate-x-full');
-        }
-
-        // Cart Functions
-        function toggleCart() {
-            const sidebar = document.getElementById('cartSidebar');
-            sidebar.classList.toggle('translate-x-full');
-            updateCartUI();
-        }
-
-        function addToCart(product) {
-            const existingItem = cart.find(item => item.id === product.id);
-            if (existingItem) {
-                existingItem.quantity += 1;
-            } else {
-                cart.push({ ...product, quantity: 1 });
-            }
-            updateCartUI();
-            showToast(`${product.name} added to cart`);
-            
-            // Update cart badge
-            const badge = document.getElementById('cartCount');
-            badge.innerText = cart.reduce((sum, item) => sum + item.quantity, 0);
-            badge.classList.remove('hidden');
-        }
-
-        function addToCartFromModal() {
-            if (currentModalProduct) {
-                addToCart(currentModalProduct);
-                closeProductModal();
-            }
-        }
-
-        function removeFromCart(productId) {
-            cart = cart.filter(item => item.id !== productId);
-            updateCartUI();
-            
-            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-            const badge = document.getElementById('cartCount');
-            if (totalItems === 0) {
-                badge.classList.add('hidden');
-            } else {
-                badge.innerText = totalItems;
-            }
-        }
-
-        function updateCartUI() {
-            const cartItems = document.getElementById('cartItems');
-            const subtotalEl = document.getElementById('cartSubtotal');
-            const totalEl = document.getElementById('cartTotal');
-            const checkoutBtn = document.getElementById('checkoutBtn');
-            
-            if (cart.length === 0) {
-                cartItems.innerHTML = `
-                    <div class="text-center text-white/40 py-12">
-                        <i data-lucide="shopping-bag" class="w-12 h-12 mx-auto mb-4 opacity-30"></i>
-                        <p>Your cart is empty</p>
-                    </div>
-                `;
-                checkoutBtn.disabled = true;
-                subtotalEl.innerText = '$0';
-                totalEl.innerText = '$0';
-            } else {
-                cartItems.innerHTML = cart.map(item => `
-                    <div class="flex items-center gap-4 bg-white/5 p-4 rounded-lg">
-                        <img src="${item.image}" class="w-16 h-16 object-cover rounded">
-                        <div class="flex-1">
-                            <h4 class="font-medium text-sm">${item.name}</h4>
-                            <p class="text-gold text-sm">$${item.price.toLocaleString()} x ${item.quantity}</p>
-                        </div>
-                        <button onclick="removeFromCart(${item.id})" class="text-white/40 hover:text-red-500 transition-colors">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                `).join('');
-                
-                const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-                subtotalEl.innerText = `$${subtotal.toLocaleString()}`;
-                totalEl.innerText = `$${subtotal.toLocaleString()}`;
-                checkoutBtn.disabled = false;
-            }
-            
-            lucide.createIcons();
-        }
-
-        // Checkout Functions
-        function openCheckout() {
-            toggleCart();
-            const modal = document.getElementById('checkoutModal');
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            
-            // Populate checkout items
-            const checkoutItems = document.getElementById('checkoutItems');
-            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            
-            checkoutItems.innerHTML = cart.map(item => `
-                <div class="flex justify-between text-sm">
-                    <span>${item.name} x${item.quantity}</span>
-                    <span>$${(item.price * item.quantity).toLocaleString()}</span>
-                </div>
-            `).join('');
-            
-            document.getElementById('checkoutTotal').innerText = `$${total.toLocaleString()}`;
-        }
-
-        function closeCheckout() {
-            document.getElementById('checkoutModal').classList.add('hidden');
-            document.body.style.overflow = 'auto';
-        }
-
-        // Credit Card Formatting
-        function formatCardNumber(input) {
-            let value = input.value.replace(/\s/g, '').replace(/[^0-9]/gi, '');
-            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || '';
-            input.value = formattedValue;
-        }
-
-        function formatExpiry(input) {
-            let value = input.value.replace(/\D/g, '');
-            if (value.length >= 2) {
-                value = value.slice(0, 2) + '/' + value.slice(2, 4);
-            }
-            input.value = value;
-        }
-
-        function updateCardDisplay() {
-            const number = document.getElementById('cardNumber').value || '#### #### #### ####';
-            const name = document.getElementById('cardName').value || 'YOUR NAME';
-            const expiry = document.getElementById('cardExpiry').value || 'MM/YY';
-            
-            document.getElementById('displayCardNumber').innerText = number;
-            document.getElementById('displayCardName').innerText = name.toUpperCase();
-            document.getElementById('displayCardExpiry').innerText = expiry;
-        }
-
-        function processPayment(e) {
-            e.preventDefault();
-            const btn = document.getElementById('payButton');
-            const originalText = btn.innerHTML;
-            
-            btn.innerHTML = '<span class="animate-pulse">Processing...</span>';
-            btn.disabled = true;
-            
-            setTimeout(() => {
-                // Create order
-                const order = {
-                    id: 'TR-' + Date.now(),
-                    items: [...cart],
-                    total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
-                    date: new Date().toLocaleDateString(),
-                    status: 'Processing'
-                };
-                
-                orders.push(order);
-                
-                // Clear cart
-                cart = [];
-                updateCartUI();
-                document.getElementById('cartCount').classList.add('hidden');
-                
-                // Close checkout
-                closeCheckout();
-                
-                // Show success
-                showToast('Payment successful! Order confirmed.');
-                
-                // Reset button
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-                
-                // Update dashboard if logged in
-                if (currentUser) {
-                    updateDashboardOrders();
-                }
-                
-                // Send confirmation email
-                sendOrderConfirmation(order);
-                
-            }, 2000);
-        }
-
-        // Email Functions
-        function sendOrderConfirmation(order) {
-            const templateParams = {
-                to_email: currentUser ? currentUser.email : 'treasureadigun9@gmail.com',
-                from_name: 'Treasure Fashion House',
-                to_name: currentUser ? currentUser.name : 'Valued Customer',
-                order_id: order.id,
-                order_total: `$${order.total.toLocaleString()}`,
-                order_items: order.items.map(item => `${item.name} x${item.quantity}`).join(', '),
-                reply_to: 'treasureadigun9@gmail.com'
-            };
-
-            // Send to customer
-            emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', templateParams)
-                .then(() => console.log('Confirmation sent to customer'))
-                .catch(err => console.error('Email error:', err));
-
-            // Send notification to admin
-            const adminParams = {
-                to_email: 'treasureadigun9@gmail.com',
-                subject: 'New Order Received',
-                message: `New order ${order.id} for $${order.total.toLocaleString()} from ${currentUser ? currentUser.email : 'Guest'}`
-            };
-            
-            emailjs.send('YOUR_SERVICE_ID', 'YOUR_ADMIN_TEMPLATE_ID', adminParams)
-                .then(() => console.log('Notification sent to admin'))
-                .catch(err => console.error('Admin email error:', err));
-        }
-
-        function sendWelcomeEmail(email, name) {
-            const templateParams = {
-                to_email: email,
-                from_name: 'Treasure Fashion House',
-                to_name: name,
-                from_email: 'treasureadigun9@gmail.com',
-                reply_to: 'treasureadigun9@gmail.com',
-                message: 'Welcome to the Inner Circle! You now have access to exclusive collections and VIP events.'
-            };
-
-            emailjs.send('YOUR_SERVICE_ID', 'YOUR_WELCOME_TEMPLATE_ID', templateParams)
-                .then(() => {
-                    console.log('Welcome email sent');
-                    showToast('Welcome email sent! Check your inbox.');
-                })
-                .catch(err => {
-                    console.error('Welcome email error:', err);
-                    // Fallback: Show message that email would be sent
-                    showToast('Welcome to the Inner Circle!');
-                });
-        }
-
-        // Login System
-        function toggleLogin() {
-            const modal = document.getElementById('loginModal');
-            modal.classList.toggle('hidden');
-            document.body.style.overflow = modal.classList.contains('hidden') ? 'auto' : 'hidden';
-        }
-
-        function handleLogin(e) {
-            e.preventDefault();
-            const email = document.getElementById('loginEmail').value;
-            const btn = e.target.querySelector('button[type="submit"]');
-            
-            btn.innerText = 'Authenticating...';
-            btn.disabled = true;
-            
-            setTimeout(() => {
-                currentUser = {
-                    email: email,
-                    name: email.split('@')[0],
-                    joinDate: new Date().toLocaleDateString()
-                };
-                
-                document.getElementById('accountText').innerText = 'My Account';
-                document.getElementById('userName').innerText = currentUser.name;
-                
-                toggleLogin();
-                showPage('dashboard');
-                
-                btn.innerText = 'Sign In';
-                btn.disabled = false;
-                
-                showToast(`Welcome back, ${currentUser.name}!`);
-            }, 1500);
-        }
-
-        function logout() {
-            currentUser = null;
-            document.getElementById('accountText').innerText = 'Account';
-            showPage('home');
-            showToast('Signed out successfully');
-        }
-
-        function socialLogin(provider) {
-            showToast(`${provider} login coming soon`);
-        }
-
-        function showSignup() {
-            showToast('Redirecting to registration...');
-        }
-
-        // Newsletter
-        function handleNewsletterSubmit(e) {
-            e.preventDefault();
-            const email = document.getElementById('newsletterEmail').value;
-            const btn = document.getElementById('subscribeBtn');
-            
-            btn.innerText = 'Joining...';
-            btn.disabled = true;
-            
-            setTimeout(() => {
-                // Send welcome email
-                sendWelcomeEmail(email, email.split('@')[0]);
-                
-                btn.innerText = 'Welcome!';
-                setTimeout(() => {
-                    btn.innerText = 'Subscribe';
-                    btn.disabled = false;
-                    document.getElementById('newsletterForm').reset();
-                }, 2000);
-            }, 1500);
-        }
-
-        // Product Modal
-        function openProductModal(title, price, image, category) {
-            currentModalProduct = products.find(p => p.name === title) || { name: title, price: parseInt(price.replace(/[^0-9]/g, '')), image, category };
-            
-            document.getElementById('modalTitle').innerText = title;
-            document.getElementById('modalPrice').innerText = price;
-            document.getElementById('modalImage').src = image;
-            document.getElementById('modalCategory').innerText = category || 'Luxury Collection';
-            
-            document.getElementById('productModal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            lucide.createIcons();
-        }
-
-        function closeProductModal() {
-            document.getElementById('productModal').classList.add('hidden');
-            document.body.style.overflow = 'auto';
-            currentModalProduct = null;
-        }
-
-        function updateDashboardOrders() {
-            const container = document.getElementById('recentOrdersList');
-            document.getElementById('orderCount').innerText = orders.length;
-            
-            if (orders.length === 0) {
-                container.innerHTML = '<div class="text-center text-white/40 py-8">No orders yet. Start shopping!</div>';
-            } else {
-                container.innerHTML = orders.slice(0, 3).map(order => `
-                    <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer">
-                        <div class="flex items-center gap-4">
-                            <img src="${order.items[0].image}" class="w-16 h-16 object-cover rounded">
-                            <div>
-                                <h4 class="font-medium">Order ${order.id}</h4>
-                                <p class="text-sm text-white/60">${order.items.length} item(s)</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-gold font-medium">$${order.total.toLocaleString()}</p>
-                            <p class="text-xs text-yellow-400">${order.status}</p>
-                        </div>
-                    </div>
-                `).join('');
-            }
-        }
-
-        // Toast
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.innerText = message;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
-
-        // Mobile Menu
-        function toggleMobileMenu() {
-            document.getElementById('mobileMenu').classList.toggle('translate-x-full');
-        }
-
-        function scrollToSection(id) {
-            const element = document.getElementById(id);
-            if (element) element.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        // GSAP Animations
-        function initAnimations() {
-            gsap.registerPlugin(ScrollTrigger);
-
-            gsap.to('.char', {
-                y: 0,
-                opacity: 1,
-                duration: 1.2,
-                stagger: 0.05,
-                ease: "power4.out",
-                delay: 0.2
-            });
-
-            gsap.to('#heroSubtitle', { opacity: 1, y: 0, duration: 1, delay: 0.8 });
-            gsap.to('#heroText', { opacity: 1, y: 0, duration: 1, delay: 1 });
-            gsap.to('#heroButtons', { opacity: 1, y: 0, duration: 1, delay: 1.2 });
-
-            gsap.to('#heroImage', {
-                yPercent: 30,
-                ease: "none",
-                scrollTrigger: { trigger: "body", start: "top top", end: "bottom top", scrub: true }
-            });
-
-            ScrollTrigger.create({
-                start: "top -80",
-                end: 99999,
-                toggleClass: { className: "nav-blur", targets: "#navbar" }
-            });
-        }
-
-        // Close modals on escape
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeProductModal();
-                closeCheckout();
-                document.getElementById('loginModal').classList.add('hidden');
-            }
-        });
-    </script>
+<body>
+<div id="ld" aria-hidden="true"><div class="p l"></div><div class="p r"></div><div class="c"><p class="nm">TREASURE — LAGOS</p><div class="n"><span id="num">0</span><small>CM</small></div><div class="tape"><i></i><u id="bar"></u></div></div></div>
+<header><a class="logo" href="#/">Treasure</a><nav><a href="#/collection">Collection</a><a href="#/maison">Maison</a><a href="#/account" id="acct">Account</a><button class="bag" id="ob">Bag<span id="cnt">0</span></button></nav></header>
+<div id="app"></div>
+<footer><a class="logo" href="#/">Treasure</a><span>Orders and fittings: <a href="mailto:treasureadigun9@gmail.com">treasureadigun9@gmail.com</a></span><a href="https://instagram.com/dfw_treasure13" target="_blank" rel="noopener">Instagram @dfw_treasure13</a></footer>
+<div class="sh" id="sh"></div><aside class="dr" id="dr" aria-live="polite"></aside><div class="toast" id="toast"></div><div class="demo" id="demo" hidden>Preview mode: the live database isn’t reachable from here, so sign-in and orders work once this is deployed.</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL='https://yotuodczqookcgdcbkqk.supabase.co',SB_KEY='sb_publishable_H9T59uwQzj7zROGbOiN3Zw_ZIKVrQYy';
+const BANK='Bank: add your bank name · Account number · Account name',WHATSAPP='';
+const IMG=i=>'https://images.unsplash.com/'+i+'?q=80&w=900&auto=format&fit=crop';
+/* fallback catalogue, used only if the database can't be reached */
+const FB=[[1,'Velvet Sovereign Gown','Evening Wear',2400,'1539109136881-3be0616acf4b'],[2,'Amber Silk Ensemble','Ready to Wear',1850,'1515886657613-9f3515b0c78f'],[3,'Heritage Leather Bag','Accessories',3200,'1584917865442-de89df76afd3'],[4,'Midnight Silk Blazer','Ready to Wear',1650,'1594938298603-c8148c4dae35'],[5,'Golden Hour Dress','Evening Wear',3200,'1595777457583-95e059d581b8'],[6,'Obsidian Heels','Footwear',950,'1543163521-1bf539c55dd2'],[7,'Royal Velvet Cape','Evening Wear',4500,'1550614000-4b9519e02a48'],[9,'Onyx Men’s Suit','Menswear',3800,'1593030761757-71fae45fa0e7'],[10,'Pearl Embellished Gown','Evening Wear',5200,'1566174053879-31528523f8ae'],[12,'Gold Statement Necklace','Jewelry',2100,'1599643478518-a784e5dc4c8f']].map(a=>({id:a[0],name:a[1],category:a[2],price:a[3],image:'photo-'+a[4],description:'Made to order in Lagos.'}));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],M=n=>'$'+Number(n).toLocaleString('en-US'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sb=null;try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+let P=[],cart=[],user=null,live=false,cat='All',sort='new';
+try{cart=JSON.parse(localStorage.getItem('t_cart')||'[]')}catch(e){}
+const pid=id=>P.find(p=>p.id===id);
+
+/* ---- loader ---- */
+(function(){const ld=$('#ld'),num=$('#num'),bar=$('#bar'),seen=sessionStorage.getItem('t_seen'),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?200:(seen?900:2600);let t0=performance.now(),ready=false;
+Promise.all([document.fonts?document.fonts.ready:0,new Promise(r=>addEventListener('load',r))]).then(()=>ready=true);setTimeout(()=>ready=true,5000);
+(function tick(now){let k=Math.min(1,(now-t0)/dur);k=1-Math.pow(1-k,3);if(!ready&&k>.92)k=.92;num.textContent=Math.round(k*100);bar.style.transform='scaleX('+k+')';
+if(k<1||!ready)return requestAnimationFrame(tick);ld.classList.add('open');document.body.classList.add('ready');sessionStorage.setItem('t_seen','1');setTimeout(()=>ld.classList.add('gone'),1200)})(t0)})();
+
+/* ---- data ---- */
+async function boot(){
+ if(sb){try{const r=await sb.from('products').select('*').order('sort');if(r.error)throw r.error;if(r.data.length){P=r.data;live=true}
+  const s=await sb.auth.getSession();user=s.data.session?.user||null;sb.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;head();if(location.hash.startsWith('#/account'))route()})}catch(e){}}
+ if(!live){P=FB;$('#demo').hidden=false}
+ head();bag();route();
+}
+const tile=(p,w)=>`<div class="ph"><em>${esc(p.name[0])}</em>${p.image?`<img src="${IMG(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()">`:''}</div>`;
+const card=p=>`<button class="pc" data-p="${p.id}">${tile(p)}<h3>${esc(p.name)}</h3><p><span>${esc(p.category)}</span><span>${M(p.price)}</span></p></button>`;
+function head(){$('#acct').textContent=user?'My account':'Sign in'}
+
+/* ---- pages ---- */
+const V={
+home:()=>`<main><section class="hero"><img src="${IMG('photo-1509631179647-0177331693ae')}" alt="" onerror="this.remove()"><h1 aria-label="Treasure">${[...'Treasure'].map((c,i)=>`<b style="--i:${i}">${c}</b>`).join('')}</h1><p>Gowns, tailoring and accessories, made to order in Lagos for people who dress to be remembered.</p><div><a class="btn" href="#/collection">Shop the collection</a><a class="btn o" href="#/maison">The Maison</a></div></section>
+<section class="sec"><h2>New in</h2><div class="grid">${P.slice(0,4).map(card).join('')}</div><a class="btn" href="#/collection">See everything</a></section>
+<section class="sec"><div class="two"><img src="${IMG('photo-1558618666-fcd25c85cd64')}" alt="" onerror="this.remove()"><div><h2>Made slowly, on purpose</h2><p>Every piece is cut and finished to order, so it fits you and no one else. Tell us the occasion and we’ll build around it.</p><a class="btn" style="margin-left:0" href="#/maison">Read our story</a></div></div></section>
+<section class="sec"><h2>Get first look</h2><p class="mt" style="max-width:46ch">New pieces and private sales, sent to your inbox. No spam.</p><form class="nl" id="nl"><input type="email" id="ne" placeholder="Your email" required aria-label="Email"><button>Subscribe</button></form></section></main>`,
+collection:()=>{const cats=['All',...new Set(P.map(p=>p.category))];let L=P.filter(p=>cat==='All'||p.category===cat);if(sort==='lo')L=[...L].sort((a,b)=>a.price-b.price);if(sort==='hi')L=[...L].sort((a,b)=>b.price-a.price);
+ return `<main class="pg"><h1>The collection</h1><div class="bar" id="bar2">${cats.map(c=>`<button aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<select id="so" aria-label="Sort"><option value="new"${sort==='new'?' selected':''}>Newest</option><option value="lo"${sort==='lo'?' selected':''}>Price: low to high</option><option value="hi"${sort==='hi'?' selected':''}>Price: high to low</option></select></div><div class="grid">${L.map(card).join('')}</div></main>`},
+maison:()=>`<main class="pg"><h1>The Maison</h1><p class="lead">Treasure is a Lagos fashion house for evening wear, tailoring and accessories, bringing African heritage together with modern couture.</p><div class="two"><img src="${IMG('photo-1558618666-fcd25c85cd64')}" alt="" onerror="this.remove()"><div><p>We make to order. That means longer than a shop rail, but you get a piece cut and finished for you, with fittings where it matters.</p><p>For a gown, a suit or something for a specific day, message us your date and we’ll tell you honestly what’s possible.</p><a class="btn" style="margin-left:0" href="mailto:treasureadigun9@gmail.com">Book a fitting</a></div></div></main>`,
+account:()=>user?`<main class="pg"><h1>Your account</h1><div class="acc"><p class="mt">${esc(user.user_metadata?.full_name||'')} ${esc(user.email)}</p><h2 style="font:400 26px var(--serif);margin:30px 0 4px">Orders</h2><div id="ol"><p class="mt">Loading…</p></div><button class="go o" id="so2" style="margin-top:30px">Sign out</button></div></main>`
+:`<main class="pg"><h1>Sign in</h1><div class="acc f"><div class="bar"><button aria-pressed="true" data-m="in">Sign in</button><button aria-pressed="false" data-m="up">Create account</button></div><div id="nmw" hidden><label for="an">Full name</label><input id="an" autocomplete="name"></div><label for="ae">Email</label><input id="ae" type="email" autocomplete="email"><label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password" minlength="8"><p class="err" id="ae2"></p><button class="go" id="ag" style="margin-top:18px;width:100%">Sign in</button></div></main>`
+};
+let mode='in';
+function route(){
+ const r=(location.hash.replace('#/','').split('/')[0])||'home';
+ $('#app').innerHTML=(V[r]||V.home)();$$('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#/'+r));scrollTo(0,0);
+ if(r==='account'&&user)orders();
+}
+async function orders(){
+ const box=$('#ol');if(!sb||!live){box.innerHTML='<p class="mt">Orders appear here once the site is live.</p>';return}
+ const o=await sb.from('orders').select('code,total,status,created_at,items').order('created_at',{ascending:false});
+ box.innerHTML=o.data?.length?o.data.map(x=>`<div class="row"><div><b>${esc(x.code)}</b><small>${x.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</small><span class="stat">${esc(x.status.replace(/_/g,' '))}</span></div><div>${M(x.total)}</div></div>`).join(''):'<p class="mt">No orders yet. <a href="#/collection">Browse the collection</a>.</p>';
+}
+async function authGo(){
+ const e=$('#ae').value.trim(),p=$('#ap').value,msg=$('#ae2');msg.className='err';msg.textContent='';
+ if(!live){msg.textContent='Sign-in works on the live site.';return}
+ if(!e||p.length<8){msg.textContent='Enter your email and a password of at least 8 characters.';return}
+ const r=mode==='up'?await sb.auth.signUp({email:e,password:p,options:{data:{full_name:$('#an').value.trim()}}}):await sb.auth.signInWithPassword({email:e,password:p});
+ if(r.error){msg.textContent=r.error.message;return}
+ if(mode==='up'&&!r.data.session){msg.className='ok';msg.textContent='Check your email to confirm your account, then sign in.';return}
+ toast('Welcome'+(r.data.user?.user_metadata?.full_name?', '+r.data.user.user_metadata.full_name.split(' ')[0]:''))
+}
+
+/* ---- shop ---- */
+function save(){try{localStorage.setItem('t_cart',JSON.stringify(cart))}catch(e){}}
+function bag(){$('#cnt').textContent=cart.reduce((a,b)=>a+b.q,0);save()}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2400)}
+function open(h){$('#dr').innerHTML=h;$('#dr').classList.add('on');$('#sh').classList.add('on');const x=$('#xd');if(x)x.onclick=shut}
+function shut(){$('#dr').classList.remove('on');$('#sh').classList.remove('on')}
+function product(id){
+ const p=pid(id),sized=!['Accessories','Jewelry'].includes(p.category);let size=sized?'M':'One size';
+ open(`<h2>${esc(p.name)}<button id="xd" aria-label="Close">×</button></h2>${tile(p)}<p class="mt">${esc(p.category)}</p><div style="font:400 26px var(--serif)">${M(p.price)}</div><p class="mt">${esc(p.description||'')}</p>${sized?`<p class="mt" style="margin:14px 0 8px;font-size:14px">Size</p><div class="sz" id="sz">${['XS','S','M','L','XL'].map(s=>`<button aria-pressed="${s==='M'}">${s}</button>`).join('')}</div>`:''}<p class="mt" style="font-size:14px">Made to order. We’ll confirm timing before you pay.</p><button class="go" id="add" style="margin-top:12px">Add to bag</button>`);
+ if(sized)$('#sz').onclick=e=>{if(e.target.tagName==='BUTTON'){size=e.target.textContent;$$('#sz button').forEach(b=>b.setAttribute('aria-pressed',b===e.target))}};
+ $('#add').onclick=()=>{const f=cart.find(c=>c.id===id&&c.size===size);f?f.q++:cart.push({id,size,q:1});bag();toast(p.name+' added');shut()};
+}
+const total=()=>cart.reduce((a,c)=>a+(pid(c.id)?.price||0)*c.q,0);
+function showBag(){
+ if(!cart.length)return open(`<h2>Your bag<button id="xd" aria-label="Close">×</button></h2><p class="mt">Your bag is empty. Pick something from the <a href="#/collection" onclick="shut()">collection</a>.</p>`);
+ open(`<h2>Your bag<button id="xd" aria-label="Close">×</button></h2><div style="flex:1">${cart.map((c,i)=>{const p=pid(c.id);return `<div class="ln"><div>${esc(p.name)}<small>${esc(c.size)} · Qty ${c.q}</small><button data-r="${i}">Remove</button></div><div>${M(p.price*c.q)}</div></div>`}).join('')}</div><div class="tot"><span>Total</span><span>${M(total())}</span></div><button class="go" id="co">Checkout</button>`);
+ $('#co').onclick=checkout;
+}
+function checkout(){
+ const u=user?.user_metadata||{};
+ open(`<h2>Checkout<button id="xd" aria-label="Close">×</button></h2><div class="f"><label for="cn">Full name</label><input id="cn" autocomplete="name" value="${esc(u.full_name||'')}"><label for="ce">Email</label><input id="ce" type="email" autocomplete="email" value="${esc(user?.email||'')}"><label for="cp">Phone</label><input id="cp" type="tel" autocomplete="tel"><label for="ca">Delivery address</label><input id="ca" autocomplete="street-address"><label for="cx">Notes (measurements, date needed)</label><textarea id="cx" rows="2"></textarea>
+ <label class="opt"><input type="radio" name="pm" value="transfer" checked><span>Bank transfer<small>We confirm your order, then you pay by transfer.</small></span></label><label class="opt"><input type="radio" name="pm" value="whatsapp"><span>Confirm on WhatsApp<small>Chat with us to finish payment.</small></span></label><p class="err" id="er"></p></div><div class="tot"><span>Total</span><span>${M(total())}</span></div><button class="go" id="pl">Place order</button>`);
+ $('#pl').onclick=place;
+}
+async function place(){
+ const v=id=>$('#'+id).value.trim(),pm=document.querySelector('input[name=pm]:checked').value,er=$('#er');
+ if(!live){er.textContent='Orders go through on the live site.';return}
+ $('#pl').disabled=true;$('#pl').textContent='Placing order…';
+ const r=await sb.rpc('place_order',{p_name:v('cn'),p_email:v('ce'),p_phone:v('cp'),p_address:v('ca'),p_notes:v('cx'),p_payment:pm,p_items:cart.map(c=>({id:c.id,size:c.size,qty:c.q}))});
+ if(r.error){er.textContent=r.error.message;$('#pl').disabled=false;$('#pl').textContent='Place order';return}
+ const {code,total:t}=r.data[0];cart=[];bag();
+ const wa='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Hello Treasure, my order is '+code+' ('+M(t)+').');
+ open(`<h2>Order received<button id="xd" aria-label="Close">×</button></h2><p>Thank you. Your order number is</p><div style="font:italic 40px var(--serif);color:var(--brass)">${esc(code)}</div><p class="mt">Total ${M(t)}. We’ll email you to confirm timing and fittings.</p>${pm==='transfer'?`<p>${esc(BANK)}<br>Use <b>${esc(code)}</b> as the reference.</p>`:`<a class="go" href="${wa}" target="_blank" rel="noopener">Open WhatsApp</a>`}`);
+}
+
+/* ---- events ---- */
+document.addEventListener('click',e=>{const t=e.target,p=t.closest('.pc');
+ if(p)product(+p.dataset.p);
+ if(t.dataset.c){cat=t.dataset.c;route()}
+ if(t.dataset.m){mode=t.dataset.m;$$('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('#nmw').hidden=mode!=='up';$('#ag').textContent=mode==='up'?'Create account':'Sign in';$('#ap').autocomplete=mode==='up'?'new-password':'current-password'}
+ if(t.id==='ag')authGo();
+ if(t.id==='so2'){sb.auth.signOut().then(()=>{user=null;head();route()})}
+ if(t.dataset.r!==undefined){cart.splice(+t.dataset.r,1);bag();showBag()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='so'){sort=e.target.value;route()}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='nl')return;e.preventDefault();const em=$('#ne').value.trim();
+ if(!live){toast('Sign-up works on the live site');return}
+ const r=await sb.from('subscribers').insert({email:em});toast(r.error&&r.error.code!=='23505'?'Could not subscribe. Try again.':'You’re on the list');e.target.reset()});
+$('#ob').onclick=showBag;$('#sh').onclick=shut;addEventListener('keydown',e=>e.key==='Escape'&&shut());addEventListener('hashchange',route);
+boot();
+</script>
 </body>
 </html>
